@@ -179,8 +179,15 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
     let style = comment_style_for_path(file_path);
     let stripped = strip_comments(content, style);
 
-    // 2. Lean 4 PROOF-001 rules (matching lean_proof_guard.py in native sub-ms Rust)
+    // 2. Lean 4 PROOF-001 rules (matching lean_proof_guard.py v0.2.0 in native sub-ms Rust)
     if style == CommentStyle::LeanStyle {
+        let norm_path = file_path.replace('\\', "/");
+        let base_name = norm_path.rsplit('/').next().unwrap_or(&norm_path);
+        let is_challenge_spec = (norm_path.contains("ComparatorChallenges/")
+            || base_name.starts_with("Challenge")
+            || base_name.ends_with("Challenge.lean"))
+            && !base_name.ends_with("Defs.lean");
+
         for (idx, raw_line) in stripped.lines().enumerate() {
             let line_no = idx + 1;
             let line = raw_line.trim();
@@ -233,6 +240,46 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
                     file: file_path.to_string(),
                     line: line_no,
                     message: "`unsafe` declarations bypass Lean soundness checks and are forbidden.".to_string(),
+                });
+            }
+            if (has_word(line, "partial") && has_word(line, "def"))
+                || line == "#eval"
+                || line.starts_with("#eval ")
+                || line.starts_with("#eval\t")
+            {
+                violations.push(GuardViolation {
+                    rule_id: "PROOF-001".to_string(),
+                    severity: "BLOCK".to_string(),
+                    file: file_path.to_string(),
+                    line: line_no,
+                    message: "`partial def` (unverified recursion) and `#eval` (compile-time side effects) are forbidden.".to_string(),
+                });
+            }
+            if line.contains("panic!")
+                || has_word(line, "panicCore")
+                || has_word(line, "panicWithPos")
+                || line.contains("Classical.ofNonempty")
+                || line.contains("Classical.epsilon")
+                || line.contains("Function.invFun")
+            {
+                violations.push(GuardViolation {
+                    rule_id: "PROOF-001".to_string(),
+                    severity: "BLOCK".to_string(),
+                    file: file_path.to_string(),
+                    line: line_no,
+                    message: "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications.".to_string(),
+                });
+            }
+            if is_challenge_spec
+                && (line.starts_with("import ") || line.starts_with("open "))
+                && (line.contains("Solution") || line.contains("OAI."))
+            {
+                violations.push(GuardViolation {
+                    rule_id: "PROOF-001".to_string(),
+                    severity: "BLOCK".to_string(),
+                    file: file_path.to_string(),
+                    line: line_no,
+                    message: "Challenge specification imports solution-namespace definitions (`CHALLENGE_SOLUTION_IMPORT_COUPLING`). Pin independent definitions in `ChallengeDefs.lean`.".to_string(),
                 });
             }
             if line.contains("@[")

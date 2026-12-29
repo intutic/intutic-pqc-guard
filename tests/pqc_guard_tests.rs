@@ -174,6 +174,35 @@ fn test_04_all_pqc_and_proof_guard_rules_block_ai_sprawl_and_cheats() {
     assert_eq!(d8.decision, "block");
     assert!(d8.violations.iter().any(|v| v.rule_id == "PROOF-001"));
 
+    // PROOF-001 v0.2.0 extensions: partial def, #eval, panic! junk-value totalization, & Challenge->Solution coupling
+    let d8_partial = evaluate_write(
+        "Proofs/Loop.lean",
+        "partial def spin (n : Nat) : Nat := spin (n + 1)\n",
+        locked,
+    );
+    assert_eq!(d8_partial.decision, "block");
+    assert!(d8_partial.violations.iter().any(|v| v.rule_id == "PROOF-001"));
+
+    let d8_eval = evaluate_write("Proofs/SideEffect.lean", "#eval IO.println \"leak\"\n", locked);
+    assert_eq!(d8_eval.decision, "block");
+    assert!(d8_eval.violations.iter().any(|v| v.rule_id == "PROOF-001"));
+
+    let d8_junk = evaluate_write(
+        "Proofs/JunkSpec.lean",
+        "def fakeInv (x : Nat) : Nat := panic! \"unimplemented\"\n",
+        locked,
+    );
+    assert_eq!(d8_junk.decision, "block");
+    assert!(d8_junk.violations.iter().any(|v| v.rule_id == "PROOF-001"));
+
+    let d8_coupled = evaluate_write(
+        "ComparatorChallenges/StrongBSD.lean",
+        "import OAI.AlgebraicGeometry\nopen OAI.AlgebraicGeometry\n",
+        locked,
+    );
+    assert_eq!(d8_coupled.decision, "block");
+    assert!(d8_coupled.violations.iter().any(|v| v.rule_id == "PROOF-001"));
+
     // Bash bypass flag
     let d9 = evaluate_bash("git commit --no-verify -m 'skip pqc'");
     assert_eq!(d9.decision, "block");
