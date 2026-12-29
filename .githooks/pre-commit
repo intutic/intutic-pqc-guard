@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --no-banner .
+else
+  echo "[pre-commit] WARNING: gitleaks not installed; install gitleaks to enforce local secret scanning." >&2
+fi

@@ -1,0 +1,94 @@
+name: intutic-pqc-guard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret Scan (gitleaks v8.30.1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Run pinned MIT gitleaks CLI secret scan
+        run: |
+          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors \
+            -o /tmp/gitleaks_8.30.1_linux_x64.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks_8.30.1_linux_x64.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks_8.30.1_linux_x64.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git --no-banner --verbose .
+          rm -f /tmp/gitleaks_8.30.1_linux_x64.tar.gz /tmp/gitleaks
+
+  rust-guard-and-cbom-ratchet:
+    name: Rust Zero-Dep Tests, Clippy & Quantum-Debt Ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Run debug + release tests, clippy (-D warnings) & build release binary
+        run: |
+          cargo test -- --nocapture
+          cargo test --release -- --nocapture
+          cargo clippy --all-targets -- -D warnings
+          cargo build --release
+          ls -lh target/release/intutic-pqc-guard
+
+      - name: Verify CycloneDX 1.6 CBOM, SARIF 2.1.0, live hook block & Quantum-Debt Ratchet
+        run: |
+          ./target/release/intutic-pqc-guard cbom scan demo_fintech_service/before \
+            --out demo_fintech_service/before_cbom.json \
+            --sarif demo_fintech_service/before.sarif
+          set +e
+          ./target/release/intutic-pqc-guard guard --hook-stdin < demo_fintech_service/demo_ai_sprawl_attempt.json
+          RC=$?
+          set -e
+          test "${RC}" -eq 2
+          ./target/release/intutic-pqc-guard cbom scan demo_fintech_service/after \
+            --out demo_fintech_service/after_cbom.json \
+            --sarif demo_fintech_service/after.sarif
+          ./target/release/intutic-pqc-guard cbom diff \
+            --baseline demo_fintech_service/before_cbom.json \
+            --current demo_fintech_service/after_cbom.json
+
+  fips-203-204-and-hybrid-tls-interop:
+    name: Real FIPS 203/204 + Hybrid TLS 1.3 Interop (OpenSSL 3.5+ <-> Go 1.25)
+    runs-on: ubuntu-latest
+    container:
+      image: golang:1.25-trixie
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Debian Trixie OpenSSL 3.5+ & Python 3
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openssl python3 ca-certificates
+          openssl version
+      - name: Run real FIPS 203/204 & localhost X25519MLKEM768 hybrid TLS interop gate
+        run: python3 sandbox/verify_pqc_interop.py
+
+  docker-sandbox-smoke:
+    name: Hardened Docker Sandbox (--read-only --network none)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build intutic/sandbox:pqc and verify offline read-only execution
+        run: |
+          docker build -t intutic/sandbox:pqc -f sandbox/Dockerfile.pqc-sandbox .
+          docker run --rm --read-only --network none --entrypoint sh intutic/sandbox:pqc -c 'id && openssl version'
+          docker run --rm --read-only --network none \
+            -v "$(pwd)/demo_fintech_service:/workspace/demo:ro" \
+            intutic/sandbox:pqc cbom scan /workspace/demo/before
+          set +e
+          docker run --rm -i --read-only --network none intutic/sandbox:pqc guard --hook-stdin < demo_fintech_service/demo_ai_sprawl_attempt.json
+          HOOK_RC=$?
+          set -e
+          test "${HOOK_RC}" -eq 2
+          docker run --rm --read-only --network none --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --entrypoint python3 intutic/sandbox:pqc /opt/intutic/sandbox/verify_pqc_interop.py
