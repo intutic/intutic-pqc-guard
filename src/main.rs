@@ -12,19 +12,26 @@ use std::path::Path;
 use std::process::{self, Command};
 
 fn usage() -> &'static str {
-    "intutic-pqc-guard v0.1.0 (Intutic AI)
-Usage:
-  intutic-pqc-guard cbom scan <DIR> [--out cbom.json] [--sarif out.sarif] [--format json|summary]
-  intutic-pqc-guard cbom diff --baseline <OLD.json> --current <NEW.json> [--json]
-  intutic-pqc-guard guard --hook-stdin
-  intutic-pqc-guard guard --bash <COMMAND>
-  intutic-pqc-guard guard --files <F1> [F2 ...]
-  intutic-pqc-guard verify-lean --project-dir <DIR> --module <MOD> [--root-prefix <P>] [--spec <SPEC.json>] [--json <OUT.json>] [--audit-bin <BIN>]
-"
+    concat!(
+        "intutic-pqc-guard v",
+        env!("CARGO_PKG_VERSION"),
+        " (Intutic AI)\n",
+        "Usage:\n",
+        "  intutic-pqc-guard cbom scan <DIR> [--out cbom.json] [--sarif out.sarif] [--format json|summary]\n",
+        "  intutic-pqc-guard cbom diff --baseline <OLD.json> --current <NEW.json> [--json]\n",
+        "  intutic-pqc-guard guard --hook-stdin\n",
+        "  intutic-pqc-guard guard --bash <COMMAND>\n",
+        "  intutic-pqc-guard guard --files <F1> [F2 ...]\n",
+        "  intutic-pqc-guard verify-lean --project-dir <DIR> --module <MOD> [--root-prefix <P>] [--spec <SPEC.json>] [--json <OUT.json>] [--audit-bin <BIN>]\n"
+    )
 }
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
+    if !args.is_empty() && (args[0] == "-V" || args[0] == "--version") {
+        println!("intutic-pqc-guard {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     if args.is_empty() || args[0] == "-h" || args[0] == "--help" {
         print!("{}", usage());
         return;

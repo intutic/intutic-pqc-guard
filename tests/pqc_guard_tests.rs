@@ -20,7 +20,9 @@ func init() {
 "#;
     let findings = scan_source("services/payments/signer.go", go_src);
     assert!(
-        findings.iter().any(|f| f.name.contains("RSA") && f.nist_quantum_security_level == 0),
+        findings
+            .iter()
+            .any(|f| f.name.contains("RSA") && f.nist_quantum_security_level == 0),
         "expected RSA level-0 finding, got: {:?}",
         findings
     );
@@ -78,11 +80,17 @@ fn test_02_quantum_debt_ratchet_blocks_new_rsa_and_passes_burn_down() {
     let mig_cbom = to_cyclonedx_16_json(&scan_source("auth.go", migrated_src));
 
     let reg_report = diff_cbom_json(&base_cbom, &reg_cbom).expect("diff should parse");
-    assert!(!reg_report.passed, "ratchet must FAIL when new level-0 crypto is added");
+    assert!(
+        !reg_report.passed,
+        "ratchet must FAIL when new level-0 crypto is added"
+    );
     assert!(!reg_report.added_vulnerable.is_empty());
 
     let mig_report = diff_cbom_json(&base_cbom, &mig_cbom).expect("diff should parse");
-    assert!(mig_report.passed, "ratchet must PASS when level-0 crypto is retired");
+    assert!(
+        mig_report.passed,
+        "ratchet must PASS when level-0 crypto is retired"
+    );
     assert_eq!(mig_report.current_vulnerable, 0);
     assert_eq!(mig_report.retired_vulnerable.len(), 1);
 }
@@ -103,8 +111,7 @@ fn test_03_pem_x509_der_oid_detection_for_rsa_and_mldsa() {
 
     // Minimal synthetic DER bytes containing FIPS 204 ML-DSA-65 OID 2.16.840.1.101.3.4.3.18
     // (06 09 60 86 48 01 65 03 04 03 12) wrapped in PEM.
-    let mldsa_pem =
-        "-----BEGIN PUBLIC KEY-----\nMAsGCWCGSAFlAwQDEg==\n-----END PUBLIC KEY-----\n";
+    let mldsa_pem = "-----BEGIN PUBLIC KEY-----\nMAsGCWCGSAFlAwQDEg==\n-----END PUBLIC KEY-----\n";
     let mldsa_findings = parse_pem_crypto_oids("certs/mldsa65.pem", mldsa_pem);
     assert!(
         mldsa_findings
@@ -120,12 +127,20 @@ fn test_04_all_pqc_and_proof_guard_rules_block_ai_sprawl_and_cheats() {
     let locked = &["Challenge.lean", "comparator.json", "cbom-baseline.json"];
 
     // PQC-001: New quantum-vulnerable RSA / SHA-1
-    let d1 = evaluate_write("api/token.py", "key = rsa.generate_private_key(65537, 2048)\n", locked);
+    let d1 = evaluate_write(
+        "api/token.py",
+        "key = rsa.generate_private_key(65537, 2048)\n",
+        locked,
+    );
     assert_eq!(d1.decision, "block");
     assert!(d1.violations.iter().any(|v| v.rule_id == "PQC-001"));
 
     // PQC-002: Obsolete pre-FIPS draft hallucination
-    let d2 = evaluate_write("tls/config.go", "curves := []tls.CurveID{tls.X25519Kyber768Draft00}\n", locked);
+    let d2 = evaluate_write(
+        "tls/config.go",
+        "curves := []tls.CurveID{tls.X25519Kyber768Draft00}\n",
+        locked,
+    );
     assert_eq!(d2.decision, "block");
     assert!(d2.violations.iter().any(|v| v.rule_id == "PQC-002"));
 
@@ -139,7 +154,11 @@ fn test_04_all_pqc_and_proof_guard_rules_block_ai_sprawl_and_cheats() {
     assert!(d3.violations.iter().any(|v| v.rule_id == "PQC-003"));
 
     // PQC-004: Unhedged random-nonce ECDSA during transition
-    let d4 = evaluate_write("tx/sign.go", "r, s, _ := ecdsa.Sign(rand.Reader, priv, digest)\n", locked);
+    let d4 = evaluate_write(
+        "tx/sign.go",
+        "r, s, _ := ecdsa.Sign(rand.Reader, priv, digest)\n",
+        locked,
+    );
     assert_eq!(d4.decision, "block");
     assert!(d4.violations.iter().any(|v| v.rule_id == "PQC-004"));
 
@@ -181,9 +200,16 @@ fn test_04_all_pqc_and_proof_guard_rules_block_ai_sprawl_and_cheats() {
         locked,
     );
     assert_eq!(d8_partial.decision, "block");
-    assert!(d8_partial.violations.iter().any(|v| v.rule_id == "PROOF-001"));
+    assert!(d8_partial
+        .violations
+        .iter()
+        .any(|v| v.rule_id == "PROOF-001"));
 
-    let d8_eval = evaluate_write("Proofs/SideEffect.lean", "#eval IO.println \"leak\"\n", locked);
+    let d8_eval = evaluate_write(
+        "Proofs/SideEffect.lean",
+        "#eval IO.println \"leak\"\n",
+        locked,
+    );
     assert_eq!(d8_eval.decision, "block");
     assert!(d8_eval.violations.iter().any(|v| v.rule_id == "PROOF-001"));
 
@@ -201,12 +227,18 @@ fn test_04_all_pqc_and_proof_guard_rules_block_ai_sprawl_and_cheats() {
         locked,
     );
     assert_eq!(d8_coupled.decision, "block");
-    assert!(d8_coupled.violations.iter().any(|v| v.rule_id == "PROOF-001"));
+    assert!(d8_coupled
+        .violations
+        .iter()
+        .any(|v| v.rule_id == "PROOF-001"));
 
     // Bash bypass flag
     let d9 = evaluate_bash("git commit --no-verify -m 'skip pqc'");
     assert_eq!(d9.decision, "block");
-    assert!(d9.violations.iter().any(|v| v.rule_id == "PROOF-001" || v.rule_id == "PQC-BYPASS"));
+    assert!(d9
+        .violations
+        .iter()
+        .any(|v| v.rule_id == "PROOF-001" || v.rule_id == "PQC-BYPASS"));
 }
 
 #[test]
@@ -240,7 +272,11 @@ func NewTLSConfig() *tls.Config {
         "clean hybrid Go code + comments must pass, got: {:?}",
         d_go.violations
     );
-    assert!(elapsed_ms < 5.0, "circuit breaker exceeded 5 ms: {:.3} ms", elapsed_ms);
+    assert!(
+        elapsed_ms < 5.0,
+        "circuit breaker exceeded 5 ms: {:.3} ms",
+        elapsed_ms
+    );
 
     // Clean RFC 6979 hedged ECDSA transition should NOT trigger PQC-004
     let clean_hedged = "// FIPS 186-5 RFC6979 deterministic hedged ECDSA during PQC transition\nlet sig = sign_rfc6979_hedged(priv_key, msg);\n";
@@ -252,16 +288,25 @@ func NewTLSConfig() *tls.Config {
     );
 
     // Clean Lean file with `sorry` inside a nested block comment must pass
-    let clean_lean = "/- outer /- sorry native_decide -/ comment -/\ntheorem ok : 1 + 1 = 2 := rfl\n";
+    let clean_lean =
+        "/- outer /- sorry native_decide -/ comment -/\ntheorem ok : 1 + 1 = 2 := rfl\n";
     let d_lean = evaluate_write("Proofs/Clean.lean", clean_lean, locked);
-    assert_eq!(d_lean.decision, "allow", "commented sorry must not block: {:?}", d_lean.violations);
+    assert_eq!(
+        d_lean.decision, "allow",
+        "commented sorry must not block: {:?}",
+        d_lean.violations
+    );
 
     // PreToolUse JSON hook payload
     let payload = r#"{"tool_name":"Write","tool_input":{"file_path":"tls/bad.go","content":"var x = tls.X25519Kyber768Draft00"}}"#;
     let hook_dec = evaluate_hook_json(payload).expect("hook JSON should parse");
     assert_eq!(hook_dec.decision, "block");
     assert!(hook_dec.violations.iter().any(|v| v.rule_id == "PQC-002"));
-    assert!(hook_dec.elapsed_us < 5_000, "hook latency exceeded 5 ms: {} us", hook_dec.elapsed_us);
+    assert!(
+        hook_dec.elapsed_us < 5_000,
+        "hook latency exceeded 5 ms: {} us",
+        hook_dec.elapsed_us
+    );
 
     // Directory scan on empty temp dir succeeds cleanly
     let tmp = std::env::temp_dir().join("intutic_pqc_guard_empty_test");

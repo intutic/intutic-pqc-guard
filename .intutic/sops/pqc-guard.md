@@ -1,6 +1,6 @@
 ---
 name: pqc-guard
-version: "0.1.0"
+version: "0.1.2"
 provider: "intutic.ai"
 description: "Deterministic sub-5ms PQC Circuit Breaker, CycloneDX 1.6 Quantum-Debt Ratchet, and Lean 4 anti-cheat policy for AI coding agents."
 scope_paths_mode: enforce
@@ -18,7 +18,7 @@ allow_commands:
   - "intutic-pqc-guard cbom scan *"
   - "intutic-pqc-guard cbom diff --baseline * --current *"
   - "intutic-pqc-guard verify-lean *"
-  - "python3 intutic_pqc_guard/sandbox/verify_pqc_interop.py"
+  - "python3 sandbox/verify_pqc_interop.py"
   - "git status"
   - "git diff"
 requires_before:
@@ -43,4 +43,4 @@ Drop this file into `.intutic/sops/pqc-guard.md` in any repository governed by *
    - Emits spec-compliant CycloneDX 1.6 CBOM JSON + SARIF 2.1.0 across Go, Python, Java, Rust, C/C++, TS/JS, SQL/YAML/Nginx, and X.509 PEM certificate DER OIDs.
    - Fails CI (`exit 2`) if any PR introduces net-new `nistQuantumSecurityLevel == 0` callsites.
 3. **Layer 3 — Sandboxed FIPS 203/204 Interop & Formal Audit (`verify_pqc_interop.py` + `verify-lean`):**
-   - Verifies live Go `crypto/tls` ↔ OpenSSL 3.5+ `X25519MLKEM768` hybrid TLS 1.3 negotiation, FIPS 203/204 byte sizes & implicit rejection, and chains `lean_proof_audit` (`9/9` AI cheats caught) for `.lean` specs.
+   - Verifies live Go `crypto/tls` ↔ OpenSSL 3.5+ `X25519MLKEM768` hybrid TLS 1.3 negotiation, FIPS 203/204 byte sizes & implicit rejection, and chains `lean_proof_audit` (`13/13` AI cheats caught across `15` checks) for `.lean` specs.

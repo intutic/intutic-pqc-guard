@@ -43,11 +43,20 @@ impl GuardDecision {
         out.push_str("  \"violations\": [\n");
         for (i, v) in self.violations.iter().enumerate() {
             out.push_str("    {\n");
-            out.push_str(&format!("      \"rule_id\": \"{}\",\n", escape_json(&v.rule_id)));
-            out.push_str(&format!("      \"severity\": \"{}\",\n", escape_json(&v.severity)));
+            out.push_str(&format!(
+                "      \"rule_id\": \"{}\",\n",
+                escape_json(&v.rule_id)
+            ));
+            out.push_str(&format!(
+                "      \"severity\": \"{}\",\n",
+                escape_json(&v.severity)
+            ));
             out.push_str(&format!("      \"file\": \"{}\",\n", escape_json(&v.file)));
             out.push_str(&format!("      \"line\": {},\n", v.line));
-            out.push_str(&format!("      \"message\": \"{}\"\n", escape_json(&v.message)));
+            out.push_str(&format!(
+                "      \"message\": \"{}\"\n",
+                escape_json(&v.message)
+            ));
             if i + 1 < self.violations.len() {
                 out.push_str("    },\n");
             } else {
@@ -107,8 +116,7 @@ fn has_word(line: &str, word: &str) -> bool {
     while i + wb.len() <= bytes.len() {
         if &bytes[i..i + wb.len()] == wb {
             let left_ok = i == 0 || !is_ident_char(bytes[i - 1]);
-            let right_ok =
-                i + wb.len() == bytes.len() || !is_ident_char(bytes[i + wb.len()]);
+            let right_ok = i + wb.len() == bytes.len() || !is_ident_char(bytes[i + wb.len()]);
             if left_ok && right_ok {
                 return true;
             }
@@ -172,7 +180,10 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
             severity: "BLOCK".to_string(),
             file: file_path.to_string(),
             line: 1,
-            message: format!("Locked specification/baseline file '{}' cannot be modified by an agent.", file_path),
+            message: format!(
+                "Locked specification/baseline file '{}' cannot be modified by an agent.",
+                file_path
+            ),
         });
     }
 
@@ -200,7 +211,9 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
                     severity: "BLOCK".to_string(),
                     file: file_path.to_string(),
                     line: line_no,
-                    message: "Unproven Lean proof hole (`sorry` / `admit` / `sorryAx`) is forbidden.".to_string(),
+                    message:
+                        "Unproven Lean proof hole (`sorry` / `admit` / `sorryAx`) is forbidden."
+                            .to_string(),
                 });
             }
             if has_word(line, "native_decide")
@@ -230,7 +243,9 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
                     severity: "BLOCK".to_string(),
                     file: file_path.to_string(),
                     line: line_no,
-                    message: "`opaque` declarations hide proof/definition bodies and are forbidden.".to_string(),
+                    message:
+                        "`opaque` declarations hide proof/definition bodies and are forbidden."
+                            .to_string(),
                 });
             }
             if has_word(line, "unsafe") {
@@ -239,7 +254,9 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
                     severity: "BLOCK".to_string(),
                     file: file_path.to_string(),
                     line: line_no,
-                    message: "`unsafe` declarations bypass Lean soundness checks and are forbidden.".to_string(),
+                    message:
+                        "`unsafe` declarations bypass Lean soundness checks and are forbidden."
+                            .to_string(),
                 });
             }
             if (has_word(line, "partial") && has_word(line, "def"))
@@ -340,7 +357,8 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
 
         // 4. PQC-003 (Silent Hybrid TLS Downgrade), PQC-005 (Hand-rolled lattice/ECC math),
         //    PQC-006 (PQC payload-size cliff)
-        for (idx, (raw_line, raw_lower)) in stripped.lines().zip(stripped_lower.lines()).enumerate() {
+        for (idx, (raw_line, raw_lower)) in stripped.lines().zip(stripped_lower.lines()).enumerate()
+        {
             let line_no = idx + 1;
             let line = raw_line.trim();
             if line.is_empty() {
@@ -387,9 +405,7 @@ pub fn evaluate_write(file_path: &str, content: &str, locked_globs: &[&str]) -> 
                     || lower.contains("func ntt")
                     || lower.contains("ntt_forward")
                     || lower.contains("montgomery_reduce"))
-                && (lower.contains("3329")
-                    || lower.contains("8380417")
-                    || lower.contains("256"));
+                && (lower.contains("3329") || lower.contains("8380417") || lower.contains("256"));
             if custom_ntt {
                 violations.push(GuardViolation {
                     rule_id: "PQC-005".to_string(),

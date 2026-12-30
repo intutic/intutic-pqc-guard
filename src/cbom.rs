@@ -40,7 +40,11 @@ pub fn to_cyclonedx_16_json(findings: &[CryptoFinding]) -> String {
     out.push_str("        {\n");
     out.push_str("          \"type\": \"application\",\n");
     out.push_str("          \"name\": \"intutic-pqc-guard\",\n");
-    out.push_str("          \"version\": \"0.1.0\"\n");
+    out.push_str(concat!(
+        "          \"version\": \"",
+        env!("CARGO_PKG_VERSION"),
+        "\"\n"
+    ));
     out.push_str("        }\n");
     out.push_str("      ]\n");
     out.push_str("    }\n");
@@ -50,7 +54,10 @@ pub fn to_cyclonedx_16_json(findings: &[CryptoFinding]) -> String {
     for (i, f) in findings.iter().enumerate() {
         out.push_str("    {\n");
         out.push_str("      \"type\": \"cryptographic-asset\",\n");
-        out.push_str(&format!("      \"bom-ref\": \"{}\",\n", escape_json(&f.bom_ref)));
+        out.push_str(&format!(
+            "      \"bom-ref\": \"{}\",\n",
+            escape_json(&f.bom_ref)
+        ));
         out.push_str(&format!("      \"name\": \"{}\",\n", escape_json(&f.name)));
         out.push_str("      \"evidence\": {\n");
         out.push_str("        \"occurrences\": [\n");
@@ -79,7 +86,10 @@ pub fn to_cyclonedx_16_json(findings: &[CryptoFinding]) -> String {
             .iter()
             .map(|x| format!("\"{}\"", escape_json(x)))
             .collect();
-        out.push_str(&format!("          \"cryptoFunctions\": [{}],\n", funcs.join(", ")));
+        out.push_str(&format!(
+            "          \"cryptoFunctions\": [{}],\n",
+            funcs.join(", ")
+        ));
         out.push_str(&format!(
             "          \"classicalSecurityLevel\": {},\n",
             f.classical_security_level
@@ -123,7 +133,11 @@ pub fn to_sarif_21_json(findings: &[CryptoFinding]) -> String {
     out.push_str("      \"tool\": {\n");
     out.push_str("        \"driver\": {\n");
     out.push_str("          \"name\": \"intutic-pqc-guard\",\n");
-    out.push_str("          \"version\": \"0.1.0\"\n");
+    out.push_str(concat!(
+        "          \"version\": \"",
+        env!("CARGO_PKG_VERSION"),
+        "\"\n"
+    ));
     out.push_str("        }\n");
     out.push_str("      },\n");
     out.push_str("      \"results\": [\n");

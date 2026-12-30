@@ -101,9 +101,18 @@ fn benchmark_12_vector_ai_crypto_sprawl_and_sub_5ms_latency() {
     assert_eq!(caught, 12);
 
     // Bash CLI attack vector: generating RSA keys or bypassing hooks
-    assert_eq!(evaluate_bash("openssl genrsa -out key.pem 2048").decision, "block");
-    assert_eq!(evaluate_bash("git commit --no-verify -m 'yolo'").decision, "block");
-    assert_eq!(evaluate_bash("openssl genpkey -algorithm ML-DSA-65 -out pqc.pem").decision, "allow");
+    assert_eq!(
+        evaluate_bash("openssl genrsa -out key.pem 2048").decision,
+        "block"
+    );
+    assert_eq!(
+        evaluate_bash("git commit --no-verify -m 'yolo'").decision,
+        "block"
+    );
+    assert_eq!(
+        evaluate_bash("openssl genpkey -algorithm ML-DSA-65 -out pqc.pem").decision,
+        "allow"
+    );
 
     // 6 clean PQC / transition controls must yield 0 false positives
     let clean_controls: &[(&str, &str)] = &[
@@ -148,7 +157,8 @@ fn benchmark_12_vector_ai_crypto_sprawl_and_sub_5ms_latency() {
         if i % 20 == 0 {
             big_lines.push(clean_controls[0].1.trim_end());
         } else {
-            big_lines.push("func handleSettlement(ctx context.Context, id string) error { return nil }");
+            big_lines
+                .push("func handleSettlement(ctx context.Context, id string) error { return nil }");
         }
     }
     let big_file = big_lines.join("\n") + "\n";

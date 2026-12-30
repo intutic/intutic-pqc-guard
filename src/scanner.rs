@@ -396,7 +396,9 @@ struct DerOidSpec {
 const DER_OID_SPECS: &[DerOidSpec] = &[
     // Classical Level-0 OIDs
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01],
+        tlv: &[
+            0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01,
+        ],
         oid: "1.2.840.113549.1.1.1",
         name: "RSA",
         primitive: "pke",
@@ -406,7 +408,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
         quantum: 0,
     },
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0a],
+        tlv: &[
+            0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0a,
+        ],
         oid: "1.2.840.113549.1.1.10",
         name: "RSA-PSS",
         primitive: "signature",
@@ -447,7 +451,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
     },
     // NIST FIPS 203 ML-KEM OIDs
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x01],
+        tlv: &[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x01,
+        ],
         oid: "2.16.840.1.101.3.4.4.1",
         name: "ML-KEM-512",
         primitive: "kem",
@@ -457,7 +463,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
         quantum: 1,
     },
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x02],
+        tlv: &[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x02,
+        ],
         oid: "2.16.840.1.101.3.4.4.2",
         name: "ML-KEM-768",
         primitive: "kem",
@@ -467,7 +475,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
         quantum: 3,
     },
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x03],
+        tlv: &[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04, 0x03,
+        ],
         oid: "2.16.840.1.101.3.4.4.3",
         name: "ML-KEM-1024",
         primitive: "kem",
@@ -478,7 +488,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
     },
     // NIST FIPS 204 ML-DSA OIDs
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x11],
+        tlv: &[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x11,
+        ],
         oid: "2.16.840.1.101.3.4.3.17",
         name: "ML-DSA-44",
         primitive: "signature",
@@ -488,7 +500,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
         quantum: 2,
     },
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12],
+        tlv: &[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12,
+        ],
         oid: "2.16.840.1.101.3.4.3.18",
         name: "ML-DSA-65",
         primitive: "signature",
@@ -498,7 +512,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
         quantum: 3,
     },
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x13],
+        tlv: &[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x13,
+        ],
         oid: "2.16.840.1.101.3.4.3.19",
         name: "ML-DSA-87",
         primitive: "signature",
@@ -509,7 +525,9 @@ const DER_OID_SPECS: &[DerOidSpec] = &[
     },
     // NIST FIPS 205 SLH-DSA-SHA2-128s
     DerOidSpec {
-        tlv: &[0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x14],
+        tlv: &[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x14,
+        ],
         oid: "2.16.840.1.101.3.4.3.20",
         name: "SLH-DSA-SHA2-128s",
         primitive: "signature",
@@ -666,7 +684,14 @@ pub fn scan_stripped_lower_source(
         }
 
         // 2. FIPS 203 Hybrid & Pure ML-KEM (Level 1/3/5)
-        if lower.contains("mlkem") || line.contains("ML-KEM") || line.contains("ML_KEM") || line.contains("GenerateKey768") || line.contains("GenerateKey1024") || line.contains("EncapsulationKey") || line.contains("DecapsulationKey") {
+        if lower.contains("mlkem")
+            || line.contains("ML-KEM")
+            || line.contains("ML_KEM")
+            || line.contains("GenerateKey768")
+            || line.contains("GenerateKey1024")
+            || line.contains("EncapsulationKey")
+            || line.contains("DecapsulationKey")
+        {
             if lower.contains("x25519mlkem768") {
                 push_unique(make_finding(
                     AlgorithmSpec {
@@ -767,7 +792,8 @@ pub fn scan_stripped_lower_source(
 
         // 3. FIPS 204 ML-DSA & FIPS 205 SLH-DSA
         if line.contains("DSA") {
-            if line.contains("ML-DSA-87") || line.contains("ML_DSA_87") || line.contains("MLDSA87") {
+            if line.contains("ML-DSA-87") || line.contains("ML_DSA_87") || line.contains("MLDSA87")
+            {
                 push_unique(make_finding(
                     AlgorithmSpec {
                         name: "ML-DSA-87",
@@ -842,7 +868,10 @@ pub fn scan_stripped_lower_source(
         }
 
         // 4. Classical Quantum-Vulnerable Level-0 Primitives
-        let has_rsa = (lower.contains("rsa") || line.contains("RS256") || line.contains("RS384") || line.contains("RS512"))
+        let has_rsa = (lower.contains("rsa")
+            || line.contains("RS256")
+            || line.contains("RS384")
+            || line.contains("RS512"))
             && (line.contains("rsa.GenerateKey")
                 || line.contains("rsa.generate_private_key")
                 || line.contains("RSA.generate")
@@ -968,7 +997,9 @@ pub fn scan_stripped_lower_source(
                 line_no,
             ));
         }
-        if lower.contains("dh") && (line.contains("EVP_PKEY_DH") || line.contains("dh.generate_parameters")) {
+        if lower.contains("dh")
+            && (line.contains("EVP_PKEY_DH") || line.contains("dh.generate_parameters"))
+        {
             push_unique(make_finding(
                 AlgorithmSpec {
                     name: "Diffie-Hellman",
