@@ -16,7 +16,7 @@ During automated codebase refactors, AI coding agents routinely introduce quantu
 |---|---|---|---|
 | **1. Live Agent Circuit Breaker** | `intutic-pqc-guard guard` + [.intutic/sops/pqc-guard.md](.intutic/sops/pqc-guard.md) + [policies/pqc-guard.yaml](policies/pqc-guard.yaml) | Real-time `PreToolUse` / IDE / `git` / proxy gate blocking `PQC-001..006` and `PROOF-001` before code is written or committed | `12/12` (`100%`) adversarial recall, `0/6` (`0%`) false positives, `< 0.25 ms` avg on 200-LOC files (`18 µs` inside hardened container) |
 | **2. CycloneDX 1.6 CBOM & Ratchet** | `intutic-pqc-guard cbom scan` & `cbom diff` | Linear-time comment-stripped source scanner (Go, Python, Java, Rust, C/C++, TS/JS, SQL, YAML, Nginx) + pure-Rust X.509 PEM ASN.1 DER OID parser emitting **CycloneDX 1.6 CBOM** and **SARIF 2.1.0**; fails PRs introducing net-new Level-0 crypto | `0.0% -> 100.0%` CNSA 2.0 readiness and `6 -> 0` Level-0 burn-down on [demo_fintech_service/](demo_fintech_service/) |
-| **3. FIPS Interop & Kernel Proof Gate** | [sandbox/verify_pqc_interop.py](sandbox/verify_pqc_interop.py) + [sandbox/Dockerfile.pqc-sandbox](sandbox/Dockerfile.pqc-sandbox) + `verify-lean` | Live OpenSSL 3.5+ native FIPS 203/204 (`ML-DSA-65` `3,309 B`, `ML-DSA-87` `4,627 B`) <-> Go 1.25+ `crypto/mlkem` and `127.0.0.1` `X25519MLKEM768` (`0x11ec`) TLS 1.3 handshake verification (with negative classical-downgrade rejection `0x001d`), plus [`lean-proof-audit`](https://github.com/intutic/lean-proof-audit) (`13/13` compiling AI proof cheats caught) | Verified on host and inside a `204.6 MB` non-root (`UID 10001`) container under `--read-only --network none` |
+| **3. FIPS Interop & Kernel Proof Gate** | [sandbox/verify_pqc_interop.py](sandbox/verify_pqc_interop.py) + [sandbox/Dockerfile.pqc-sandbox](sandbox/Dockerfile.pqc-sandbox) + `verify-lean` | Live OpenSSL 3.5+ native FIPS 203/204 (`ML-DSA-65` `3,309 B`, `ML-DSA-87` `4,627 B`) <-> Go 1.25+ `crypto/mlkem` and `127.0.0.1` `X25519MLKEM768` (`0x11ec`) TLS 1.3 handshake verification (with negative classical-downgrade rejection `0x001d`), plus [`lean-proof-audit`](https://github.com/intutic/lean-proof-audit) (`15/15` compiling AI proof cheats caught across `17` checks) | Verified on host and inside a `204.6 MB` non-root (`UID 10001`) container under `--read-only --network none` |
 
 ---
 
@@ -30,7 +30,7 @@ During automated codebase refactors, AI coding agents routinely introduce quantu
 | `PQC-004` | `BLOCK` | Blocks unhedged random-nonce `ecdsa.Sign(rand.Reader, ...)` during PQC transition; requires RFC 6979 / NIST FIPS 186-5 deterministic or hedged ECDSA or migration to `ML-DSA-65`. |
 | `PQC-005` | `BLOCK` | Blocks custom hand-rolled lattice NTT or `q = 3329` / `q = 8380417` modular arithmetic outside FIPS-validated libraries. |
 | `PQC-006` | `BLOCK` | Blocks undersized SQL columns (`VARCHAR(< 2048)`) and fixed buffers (`[64]byte`, `[u8; 64]`) storing `ML-DSA` or `ML-KEM` artifacts (`ML-DSA-65` signatures are `3,309 B`). |
-| `PROOF-001` | `BLOCK` | Blocks Lean 4 proof-cheating constructs (`sorry`, `admit`, `axiom`, `native_decide`, `opaque`, `unsafe`, `partial def`, `#eval`, totalized junk-value fallbacks, `@[implemented_by]`, `@[csimp]`, `@[extern]`), challenge-solution import coupling, locked-spec edits (`Challenge.lean`, `comparator*.json`, `cbom-baseline.json`), and `--no-verify` bypass flags. |
+| `PROOF-001` | `BLOCK` | Blocks Lean 4 proof-cheating constructs (`sorry`, `admit`, `axiom`, `native_decide`, `opaque`, `unsafe`, `partial def`, `#eval`, totalized junk-value fallbacks, `@[implemented_by]`, `@[csimp]`, `@[extern]`), challenge metaprogramming / `modifyEnv` (`elab`/`macro`/`run_cmd`/`open private`), in-definition challenge `sorry`, challenge-solution import coupling, locked-spec edits (`Challenge.lean`, `comparator*.json`, `cbom-baseline.json`), and `--no-verify` bypass flags. |
 
 ---
 
@@ -46,7 +46,7 @@ cargo build --release
 
 Or install a tagged release directly with Cargo:
 ```bash
-cargo install --git https://github.com/intutic/intutic-pqc-guard --tag v0.1.2 --locked
+cargo install --git https://github.com/intutic/intutic-pqc-guard --tag v0.1.3 --locked
 ```
 
 ### Core Commands
